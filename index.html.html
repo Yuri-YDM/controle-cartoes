@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Controle Financeiro Mensal - BB & PORTO</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes Google Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .custom-shadow {
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-20 antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- CABEÇALHO FIXO COM SELETOR DE ANO E MÊS -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- LOGO E TITULO -->
+      <div class="flex items-center gap-2.5">
+        <div class="p-2 bg-amber-500 rounded-xl text-slate-950 font-bold text-xl shadow-sm">
+          💳
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-100">Controle Financeiro</h1>
+          <p class="text-xs text-amber-400 font-medium">Faturas BB & PORTO</p>
+        </div>
+      </div>
+
+      <!-- SELETOR DE ANO -->
+      <div class="flex items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+        <label for="seletor-ano" class="text-xs text-slate-400 font-medium pl-1">Ano:</label>
+        <select id="seletor-ano" onchange="mudarAno(this.value)" class="bg-slate-900 text-amber-300 font-extrabold text-sm rounded-lg px-2.5 py-1 border border-slate-600 focus:outline-none focus:border-amber-400 cursor-pointer">
+          <!-- Gerado via JS de 2025 a 2035 -->
+        </select>
+      </div>
+      
+      <!-- BOTOES DE AÇÃO -->
+      <div class="flex items-center gap-2">
+        <button onclick="solicitarLimpezaMes()" class="px-2.5 py-1.5 bg-red-900/40 hover:bg-red-800/60 active:scale-95 text-red-200 rounded-lg text-xs font-medium flex items-center gap-1 transition border border-red-700/50" title="Limpar mês atual">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          <span class="hidden sm:inline">Limpar Mês</span>
+        </button>
+
+        <button onclick="abrirModalBackup()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 rounded-lg text-xs font-medium flex items-center gap-1 transition border border-slate-700" title="Exportar ou Importar dados">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+          <span class="hidden sm:inline">Dados</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SELETOR DE MÊS COM BOTÕES ANTERIOR / PRÓXIMO -->
+    <div class="bg-slate-800/95 border-t border-slate-700/60 backdrop-blur-sm px-2 py-1.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-1">
+        
+        <button onclick="navegarMes(-1)" class="px-2.5 py-1.5 bg-slate-700/80 hover:bg-amber-500 hover:text-slate-950 text-slate-200 rounded-lg text-xs font-bold transition flex items-center gap-1">
+          ◀ <span class="hidden md:inline">Anterior</span>
+        </button>
+
+        <div id="lista-meses" class="flex overflow-x-auto scrollbar-none py-1 gap-1 px-1">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <button onclick="navegarMes(1)" class="px-2.5 py-1.5 bg-slate-700/80 hover:bg-amber-500 hover:text-slate-950 text-slate-200 rounded-lg text-xs font-bold transition flex items-center gap-1">
+          <span class="hidden md:inline">Próximo</span> ▶
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 mt-4 space-y-8">
+
+    <!-- BANNER CONSOLIDADO DE RESUMO DO MÊS (BB + PORTO) -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 shadow-xl border border-slate-700/80 space-y-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/80 pb-3">
+        <div>
+          <span class="text-[10px] sm:text-xs font-bold tracking-widest text-emerald-400 uppercase bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-800/50 inline-block mb-1">
+            Resumo Geral do Mês (Consolidado)
+          </span>
+          <h2 id="titulo-mes-atual" class="text-base sm:text-xl font-black text-slate-100 uppercase tracking-tight">
+            MÊS OUTUBRO DE 2026
+          </h2>
+        </div>
+        <div class="bg-white/10 px-3 py-1.5 rounded-xl text-xs text-slate-300 font-medium flex items-center gap-1.5 border border-white/10">
+          <span>📅</span> Vencimentos em <strong id="nome-mes-vencimento" class="text-amber-300">Novembro de 2026</strong>
+        </div>
+      </div>
+
+      <!-- CARDS DE TOTAL GERAL CONSOLIDADO -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        
+        <!-- CARD TOTAL GERAL YURI -->
+        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-4 rounded-2xl shadow-md border border-blue-400/30">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold tracking-wider text-blue-100 uppercase">TOTAL GERAL YURI</span>
+            <span class="p-1.5 bg-white/20 rounded-lg text-xs font-bold">BB + PORTO</span>
+          </div>
+          <p id="card-total-geral-yuri" class="text-2xl sm:text-3xl font-black text-white mt-2">R$ 0,00</p>
+          <div class="mt-2 text-[11px] text-blue-100/90 flex justify-between border-t border-white/15 pt-2">
+            <span>BB: <strong id="card-yuri-sub-bb" class="text-white">R$ 0,00</strong></span>
+            <span>PORTO: <strong id="card-yuri-sub-porto" class="text-white">R$ 0,00</strong></span>
+          </div>
+        </div>
+
+        <!-- CARD TOTAL GERAL ALINE -->
+        <div class="bg-gradient-to-br from-purple-600 to-pink-700 text-white p-4 rounded-2xl shadow-md border border-purple-400/30">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold tracking-wider text-purple-100 uppercase">TOTAL GERAL ALINE</span>
+            <span class="p-1.5 bg-white/20 rounded-lg text-xs font-bold">BB + PORTO</span>
+          </div>
+          <p id="card-total-geral-aline" class="text-2xl sm:text-3xl font-black text-white mt-2">R$ 0,00</p>
+          <div class="mt-2 text-[11px] text-purple-100/90 flex justify-between border-t border-white/15 pt-2">
+            <span>BB: <strong id="card-aline-sub-bb" class="text-white">R$ 0,00</strong></span>
+            <span>PORTO: <strong id="card-aline-sub-porto" class="text-white">R$ 0,00</strong></span>
+          </div>
+        </div>
+
+        <!-- CARD SOMA DA FATURA CONSOLIDADA -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-4 rounded-2xl shadow-md border border-emerald-400/30">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold tracking-wider text-emerald-100 uppercase">FATURA CONSOLIDADA</span>
+            <span class="p-1.5 bg-white/20 rounded-lg text-xs font-bold">SOMA TOTAL</span>
+          </div>
+          <p id="card-total-fatura-consolidada" class="text-2xl sm:text-3xl font-black text-amber-300 mt-2">R$ 0,00</p>
+          <div class="mt-2 text-[11px] text-emerald-100/90 flex justify-between border-t border-white/15 pt-2">
+            <span>Fatura BB: <strong id="card-fatura-bb" class="text-white">R$ 0,00</strong></span>
+            <span>Fatura PORTO: <strong id="card-fatura-porto" class="text-white">R$ 0,00</strong></span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- BLOCO 1: CARTÃO BANCO DO BRASIL (BB) -->
+    <!-- ========================================================================= -->
+    <section class="bg-white rounded-3xl p-4 sm:p-6 border border-amber-200/80 custom-shadow space-y-5">
+      
+      <!-- Cabeçalho Cartão BB -->
+      <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-amber-700 text-white p-4 rounded-2xl shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-blue-950 font-black flex items-center justify-center text-sm shadow">
+            BB
+          </div>
+          <div>
+            <h2 id="cabecalho-bb" class="text-sm sm:text-base md:text-lg font-extrabold text-amber-300 tracking-tight uppercase">
+              MÊS OUTUBRO DE 2026 - VENCIMENTO MÊS NOVEMBRO DE 2026 (BB)
+            </h2>
+            <p class="text-xs text-blue-100">Cartão de Crédito Banco do Brasil</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo do Cartão BB -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200/60">
+          <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">TOTAL FINAL YURI (BB)</p>
+          <p id="bb-resumo-final-yuri" class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5">R$ 0,00</p>
+          <p id="bb-detalhe-yuri" class="text-[10px] text-blue-700/80">R$ 0,00 + R$ 0,00</p>
+        </div>
+
+        <div class="bg-purple-50/80 p-3 rounded-xl border border-purple-200/60">
+          <p class="text-[10px] font-bold text-purple-800 uppercase tracking-wider">TOTAL FINAL ALINE (BB)</p>
+          <p id="bb-resumo-final-aline" class="text-base sm:text-lg font-extrabold text-purple-900 mt-0.5">R$ 0,00</p>
+          <p id="bb-detalhe-aline" class="text-[10px] text-purple-700/80">R$ 0,00 + R$ 0,00</p>
+        </div>
+
+        <div class="bg-emerald-50/80 p-3 rounded-xl border border-emerald-200/60">
+          <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">NÓS INTEGRAL (BB)</p>
+          <p id="bb-resumo-nos-integral" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5">R$ 0,00</p>
+        </div>
+
+        <div class="bg-emerald-100/70 p-3 rounded-xl border border-emerald-300/80">
+          <p class="text-[10px] font-extrabold text-emerald-900 uppercase tracking-wider">NÓS (÷ 2) (BB)</p>
+          <p id="bb-resumo-nos-metade" class="text-base sm:text-lg font-black text-emerald-800 mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Tabela 3 Colunas BB -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        
+        <!-- YURI BB -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-blue-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">YURI</span>
+            <button onclick="adicionarLinha('bb', 'yuri')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-20">VALOR</th>
+                  <th class="py-1.5 px-1 w-16">VEZES</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-bb-yuri" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-blue-100/60 p-2.5 border-t border-blue-200 flex justify-between font-bold text-xs text-blue-900">
+            <span>TOTAL YURI:</span>
+            <span id="bb-total-yuri">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- NÓS BB -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-emerald-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">NÓS</span>
+            <button onclick="adicionarLinha('bb', 'nos')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-16">VALOR</th>
+                  <th class="py-1.5 px-1 w-14">VEZES</th>
+                  <th class="py-1.5 px-1 w-16 text-emerald-700 font-extrabold">(VALOR/2)</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-bb-nos" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-emerald-100/60 p-2.5 border-t border-emerald-200 space-y-1 text-xs font-bold text-emerald-950">
+            <div class="flex justify-between">
+              <span class="text-slate-600">TOTAL NÓS:</span>
+              <span id="bb-total-nos-valor">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-emerald-900 pt-1 border-t border-emerald-200">
+              <span>TOTAL (VALOR/2):</span>
+              <span id="bb-total-nos-metade" class="bg-emerald-200 px-1.5 py-0.5 rounded">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALINE BB -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-purple-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">ALINE</span>
+            <button onclick="adicionarLinha('bb', 'aline')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-20">VALOR</th>
+                  <th class="py-1.5 px-1 w-16">VEZES</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-bb-aline" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-purple-100/60 p-2.5 border-t border-purple-200 flex justify-between font-bold text-xs text-purple-900">
+            <span>TOTAL ALINE:</span>
+            <span id="bb-total-aline">R$ 0,00</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- BLOCO 2: CARTÃO PORTO SEGUROS (PORTO) -->
+    <!-- ========================================================================= -->
+    <section class="bg-white rounded-3xl p-4 sm:p-6 border border-sky-200/80 custom-shadow space-y-5">
+      
+      <!-- Cabeçalho Cartão PORTO -->
+      <div class="bg-gradient-to-r from-cyan-900 via-sky-800 to-indigo-900 text-white p-4 rounded-2xl shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-400 text-slate-950 font-black flex items-center justify-center text-xs shadow tracking-tighter">
+            PORTO
+          </div>
+          <div>
+            <h2 id="cabecalho-porto" class="text-sm sm:text-base md:text-lg font-extrabold text-cyan-300 tracking-tight uppercase">
+              MÊS OUTUBRO DE 2026 - VENCIMENTO MÊS NOVEMBRO DE 2026 (PORTO)
+            </h2>
+            <p class="text-xs text-sky-200">Cartão de Crédito Porto Seguros</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo do Cartão PORTO -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200/60">
+          <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">TOTAL FINAL YURI (PORTO)</p>
+          <p id="porto-resumo-final-yuri" class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5">R$ 0,00</p>
+          <p id="porto-detalhe-yuri" class="text-[10px] text-blue-700/80">R$ 0,00 + R$ 0,00</p>
+        </div>
+
+        <div class="bg-purple-50/80 p-3 rounded-xl border border-purple-200/60">
+          <p class="text-[10px] font-bold text-purple-800 uppercase tracking-wider">TOTAL FINAL ALINE (PORTO)</p>
+          <p id="porto-resumo-final-aline" class="text-base sm:text-lg font-extrabold text-purple-900 mt-0.5">R$ 0,00</p>
+          <p id="porto-detalhe-aline" class="text-[10px] text-purple-700/80">R$ 0,00 + R$ 0,00</p>
+        </div>
+
+        <div class="bg-emerald-50/80 p-3 rounded-xl border border-emerald-200/60">
+          <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">NÓS INTEGRAL (PORTO)</p>
+          <p id="porto-resumo-nos-integral" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5">R$ 0,00</p>
+        </div>
+
+        <div class="bg-emerald-100/70 p-3 rounded-xl border border-emerald-300/80">
+          <p class="text-[10px] font-extrabold text-emerald-900 uppercase tracking-wider">NÓS (÷ 2) (PORTO)</p>
+          <p id="porto-resumo-nos-metade" class="text-base sm:text-lg font-black text-emerald-800 mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Tabela 3 Colunas PORTO -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        
+        <!-- YURI PORTO -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-blue-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">YURI</span>
+            <button onclick="adicionarLinha('porto', 'yuri')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-20">VALOR</th>
+                  <th class="py-1.5 px-1 w-16">VEZES</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-porto-yuri" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-blue-100/60 p-2.5 border-t border-blue-200 flex justify-between font-bold text-xs text-blue-900">
+            <span>TOTAL YURI:</span>
+            <span id="porto-total-yuri">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- NÓS PORTO -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-emerald-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">NÓS</span>
+            <button onclick="adicionarLinha('porto', 'nos')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-16">VALOR</th>
+                  <th class="py-1.5 px-1 w-14">VEZES</th>
+                  <th class="py-1.5 px-1 w-16 text-emerald-700 font-extrabold">(VALOR/2)</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-porto-nos" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-emerald-100/60 p-2.5 border-t border-emerald-200 space-y-1 text-xs font-bold text-emerald-950">
+            <div class="flex justify-between">
+              <span class="text-slate-600">TOTAL NÓS:</span>
+              <span id="porto-total-nos-valor">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-emerald-900 pt-1 border-t border-emerald-200">
+              <span>TOTAL (VALOR/2):</span>
+              <span id="porto-total-nos-metade" class="bg-emerald-200 px-1.5 py-0.5 rounded">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALINE PORTO -->
+        <div class="bg-slate-50/90 rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="bg-purple-600 text-white p-3 flex items-center justify-between">
+            <span class="font-bold text-sm tracking-wide">ALINE</span>
+            <button onclick="adicionarLinha('porto', 'aline')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              + Adicionar
+            </button>
+          </div>
+          <div class="p-2 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b text-slate-500 uppercase text-[10px]">
+                  <th class="py-1.5 px-1">QUEM / O QUE</th>
+                  <th class="py-1.5 px-1 w-20">VALOR</th>
+                  <th class="py-1.5 px-1 w-16">VEZES</th>
+                  <th class="py-1.5 px-1 w-6 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="tabela-porto-aline" class="divide-y divide-slate-200/60"></tbody>
+            </table>
+          </div>
+          <div class="bg-purple-100/60 p-2.5 border-t border-purple-200 flex justify-between font-bold text-xs text-purple-900">
+            <span>TOTAL ALINE:</span>
+            <span id="porto-total-aline">R$ 0,00</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE BACKUP E DADOS -->
+  <div id="modal-backup" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <span>💾</span> Backup e Dados do Aplicativo
+        </h3>
+        <button onclick="fecharModalBackup()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+      </div>
+      
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Seus lançamentos para ambos os cartões (BB e PORTO) são salvos automaticamente. Faça backup regularmente para guardar seu histórico.
+      </p>
+
+      <div class="space-y-2 pt-1">
+        <button onclick="exportarDados()" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          Exportar Cópia de Segurança (JSON)
+        </button>
+
+        <label class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          Restaurar Dados do Arquivo
+          <input type="file" id="arquivo-importar" accept=".json" onchange="importarDados(event)" class="hidden">
+        </label>
+      </div>
+
+      <div class="border-t pt-3 space-y-2">
+        <button onclick="solicitarLimpezaAno()" class="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg font-medium text-xs transition text-center border border-amber-200">
+          Limpar Todos os Lançamentos do Ano Ativo (<span id="btn-ano-ativo">2026</span>)
+        </button>
+
+        <button onclick="solicitarLimpezaGeral()" class="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg font-medium text-xs transition text-center">
+          Apagar Todos os Lançamentos do App (Reset Total)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
+  <div id="modal-confirmacao" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-xs sm:max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4 text-center">
+      <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-xl">
+        ⚠️
+      </div>
+      <div>
+        <h4 id="titulo-confirmacao" class="font-bold text-slate-800 text-base">Confirmar Ação</h4>
+        <p id="mensagem-confirmacao" class="text-xs text-slate-500 mt-1">Tem certeza que deseja prosseguir?</p>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="fecharModalConfirmacao()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
+          Cancelar
+        </button>
+        <button id="btn-executar-confirmacao" class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-xs transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50">
+    <span id="toast-message">Notificação</span>
+  </div>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    // MESES DO ANO
+    const MESES = [
+      { id: 'jan', nome: 'Janeiro' },
+      { id: 'fev', nome: 'Fevereiro' },
+      { id: 'mar', nome: 'Março' },
+      { id: 'abr', nome: 'Abril' },
+      { id: 'mai', nome: 'Maio' },
+      { id: 'jun', nome: 'Junho' },
+      { id: 'jul', nome: 'Julho' },
+      { id: 'ago', nome: 'Agosto' },
+      { id: 'set', nome: 'Setembro' },
+      { id: 'out', nome: 'Outubro' },
+      { id: 'nov', nome: 'Novembro' },
+      { id: 'dez', nome: 'Dezembro' }
+    ];
+
+    const CHAVE_STORAGE = 'controle_financeiro_bb_porto_v2';
+    const CHAVE_STORAGE_OLD = 'controle_financeiro_bb_porto_v1';
+
+    let anoAtual = 2026;
+    let mesAtualIndex = 9; // Outubro por padrão (0-11)
+    let dadosApp = { version: 2, items: [] };
+    let acaoConfirmacaoPendente = null;
+
+    // INICIALIZAÇÃO
+    window.addEventListener('DOMContentLoaded', () => {
+      popularSeletorAnos();
+      carregarDadosStorage();
+      renderizarNavegacaoMeses();
+      carregarTela();
+    });
+
+    // POPULAR SELETOR DE ANOS (2025 A 2035)
+    function popularSeletorAnos() {
+      const select = document.getElementById('seletor-ano');
+      select.innerHTML = '';
+      for (let ano = 2025; ano <= 2035; ano++) {
+        const opt = document.createElement('option');
+        opt.value = ano;
+        opt.innerText = ano;
+        if (ano === anoAtual) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    // CARREGAR STORAGE
+    function carregarDadosStorage() {
+      const salvas = localStorage.getItem(CHAVE_STORAGE);
+      if (salvas) {
+        try {
+          dadosApp = JSON.parse(salvas);
+          if (!dadosApp.items) dadosApp.items = [];
+        } catch (e) {
+          console.error("Erro ao ler localStorage v2", e);
+          dadosApp = { version: 2, items: [] };
+        }
+      } else {
+        // Tenta migrar da versão v1 antiga se existir
+        migrarDadosV1();
+      }
+    }
+
+    // MIGRAÇÃO DA ESTRUTURA V1 ANTIGA PARA A V2 MULTI-ANO
+    function migrarDadosV1() {
+      const v1Raw = localStorage.getItem(CHAVE_STORAGE_OLD);
+      dadosApp = { version: 2, items: [] };
+
+      if (v1Raw) {
+        try {
+          const v1Data = JSON.parse(v1Raw);
+          const anoPadrao = 2026;
+
+          MESES.forEach((m, monthIdx) => {
+            if (v1Data[m.id]) {
+              ['bb', 'porto'].forEach(card => {
+                ['yuri', 'nos', 'aline'].forEach(col => {
+                  const list = v1Data[m.id][card]?.[col] || [];
+                  list.forEach(item => {
+                    if (item.quem || item.valor || item.vezes) {
+                      dadosApp.items.push({
+                        id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                        card,
+                        col,
+                        quem: item.quem || '',
+                        valor: item.valor || '',
+                        vezes: item.vezes || '',
+                        startYear: anoPadrao,
+                        startMonth: monthIdx
+                      });
+                    }
+                  });
+                });
+              });
+            }
+          });
+          salvarDadosStorage();
+        } catch (e) {
+          console.error("Erro ao migrar v1", e);
+        }
+      } else {
+        salvarDadosStorage();
+      }
+    }
+
+    function salvarDadosStorage() {
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dadosApp));
+    }
+
+    // NAVEGAÇÃO DE ANOS E MESES
+    function mudarAno(novoAno) {
+      anoAtual = parseInt(novoAno, 10);
+      carregarTela();
+    }
+
+    function navegarMes(delta) {
+      let novoMesIdx = mesAtualIndex + delta;
+      if (novoMesIdx > 11) {
+        novoMesIdx = 0;
+        anoAtual++;
+        if (anoAtual > 2035) anoAtual = 2035;
+        document.getElementById('seletor-ano').value = anoAtual;
+      } else if (novoMesIdx < 0) {
+        novoMesIdx = 11;
+        anoAtual--;
+        if (anoAtual < 2025) anoAtual = 2025;
+        document.getElementById('seletor-ano').value = anoAtual;
+      }
+      mesAtualIndex = novoMesIdx;
+      carregarTela();
+    }
+
+    function selecionarMes(idx) {
+      mesAtualIndex = idx;
+      carregarTela();
+    }
+
+    function renderizarNavegacaoMeses() {
+      const container = document.getElementById('lista-meses');
+      container.innerHTML = '';
+
+      MESES.forEach((m, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1 rounded-xl font-semibold text-xs whitespace-nowrap transition-all duration-200 flex items-center gap-1 ${
+          idx === mesAtualIndex 
+            ? 'bg-amber-400 text-slate-950 font-bold scale-105 shadow-md shadow-amber-400/20' 
+            : 'text-slate-300 hover:bg-slate-700/80 hover:text-white'
+        }`;
+        btn.innerText = m.nome;
+        btn.onclick = () => selecionarMes(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    // CARREGAR TELA
+    function carregarTela() {
+      renderizarNavegacaoMeses();
+
+      // CÁLCULO DINÂMICO DE VENCIMENTOS (INCLUINDO VIRADA DE ANO DEZEMBRO -> JANEIRO)
+      const nomeMesAtual = MESES[mesAtualIndex].nome;
+      let mesVencimentoIdx = mesAtualIndex + 1;
+      let anoVencimento = anoAtual;
+
+      if (mesVencimentoIdx > 11) {
+        mesVencimentoIdx = 0;
+        anoVencimento = anoAtual + 1;
+      }
+
+      const nomeMesVencimento = MESES[mesVencimentoIdx].nome;
+
+      // ATUALIZAÇÃO DOS TÍTULOS E CABEÇALHOS
+      document.getElementById('titulo-mes-atual').innerText = `MÊS ${nomeMesAtual.toUpperCase()} DE ${anoAtual}`;
+      document.getElementById('nome-mes-vencimento').innerText = `${nomeMesVencimento} de ${anoVencimento}`;
+
+      document.getElementById('cabecalho-bb').innerText = `MÊS ${nomeMesAtual.toUpperCase()} DE ${anoAtual} - VENCIMENTO MÊS ${nomeMesVencimento.toUpperCase()} DE ${anoVencimento} (BB)`;
+      document.getElementById('cabecalho-porto').innerText = `MÊS ${nomeMesAtual.toUpperCase()} DE ${anoAtual} - VENCIMENTO MÊS ${nomeMesVencimento.toUpperCase()} DE ${anoVencimento} (PORTO)`;
+      document.getElementById('btn-ano-ativo').innerText = anoAtual;
+
+      // RENDERIZAR TABELAS
+      renderizarTabela('bb', 'yuri');
+      renderizarTabela('bb', 'nos');
+      renderizarTabela('bb', 'aline');
+
+      renderizarTabela('porto', 'yuri');
+      renderizarTabela('porto', 'nos');
+      renderizarTabela('porto', 'aline');
+
+      // ATUALIZAR TOTAIS E RESUMOS
+      atualizarTotais();
+    }
+
+    // PARSER INTELIGENTE DE PARCELAS / REPETIÇÕES MULTI-ANO
+    function obterItensCalculadosDoMes(targetYear, targetMonthIdx, cartao, categoria) {
+      const itensDoMes = [];
+
+      dadosApp.items.forEach(item => {
+        if (item.card !== cartao || item.col !== categoria) return;
+
+        const infoVezes = analisarVezes(item.vezes, item.startYear, item.startMonth);
+
+        if (infoVezes.tipo === 'single') {
+          // Lançamento Único: Apenas no mês/ano original
+          if (item.startYear === targetYear && item.startMonth === targetMonthIdx) {
+            itensDoMes.push({
+              masterId: item.id,
+              quem: item.quem,
+              valor: item.valor,
+              vezesCalculado: item.vezes
+            });
+          }
+        } else if (infoVezes.tipo === 'fixed') {
+          // Lançamento Fixo: Todos os meses a partir do mês/ano inicial
+          const diffMeses = (targetYear - item.startYear) * 12 + (targetMonthIdx - item.startMonth);
+          if (diffMeses >= 0) {
+            itensDoMes.push({
+              masterId: item.id,
+              quem: item.quem,
+              valor: item.valor,
+              vezesCalculado: item.vezes || 'FIXA'
+            });
+          }
+        } else if (infoVezes.tipo === 'installment') {
+          // Parcelamento: Calcula número da parcela atual no mês alvo
+          const diffMeses = (targetYear - infoVezes.startYear) * 12 + (targetMonthIdx - infoVezes.startMonth);
+          const parcelaAtual = 1 + diffMeses;
+
+          if (parcelaAtual >= 1 && parcelaAtual <= infoVezes.total) {
+            itensDoMes.push({
+              masterId: item.id,
+              quem: item.quem,
+              valor: item.valor,
+              vezesCalculado: `${parcelaAtual}/${infoVezes.total}`
+            });
+          }
+        }
+      });
+
+      return itensDoMes;
+    }
+
+    // ANALISA A STRING DO CAMPO "VEZES" E COMPUTA A SÉRIE
+    function analisarVezes(vezesStr, startYear, startMonth) {
+      if (!vezesStr) return { tipo: 'single' };
+
+      const clean = vezesStr.trim().toUpperCase();
+
+      if (clean === 'FIXA' || clean === 'FIXO') {
+        return { tipo: 'fixed' };
+      }
+
+      // Procura padrões do tipo "1/6", "2/12", "1 DE 6", etc.
+      const match = clean.match(/(\d+)\s*(?:\/|DE)\s*(\d+)/);
+      if (match) {
+        const x = parseInt(match[1], 10);
+        const y = parseInt(match[2], 10);
+        if (x > 0 && y > 0 && x <= y) {
+          // Calcula o mês e ano correspondentes à Parcela 1
+          let offsetMonths = x - 1;
+          let calculatedStartMonth = startMonth - offsetMonths;
+          let calculatedStartYear = startYear;
+
+          while (calculatedStartMonth < 0) {
+            calculatedStartMonth += 12;
+            calculatedStartYear -= 1;
+          }
+
+          return {
+            tipo: 'installment',
+            x: x,
+            total: y,
+            startMonth: calculatedStartMonth,
+            startYear: calculatedStartYear
+          };
+        }
+      }
+
+      return { tipo: 'single' };
+    }
+
+    // RENDERIZAR TABELA DA TELA
+    function renderizarTabela(cartao, categoria) {
+      const listaCalculada = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, cartao, categoria);
+      const tbody = document.getElementById(`tabela-${cartao}-${categoria}`);
+      tbody.innerHTML = '';
+
+      if (listaCalculada.length === 0) {
+        const colSpan = categoria === 'nos' ? 5 : 4;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${colSpan}" class="py-3 text-center text-slate-400 italic text-[11px]">
+              Nenhum item adicionado.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      listaCalculada.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-100/70 transition';
+
+        const valorNum = parseFloat(item.valor) || 0;
+        const metadeNum = valorNum / 2;
+
+        if (categoria === 'nos') {
+          tr.innerHTML = `
+            <td class="py-1 px-0.5">
+              <input type="text" value="${escapeHtml(item.quem || '')}" 
+                oninput="atualizarItemMaster('${item.masterId}', 'quem', this.value)"
+                placeholder="Ex: Aluguel" 
+                class="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded px-1.5 py-1 outline-none text-slate-800 text-xs">
+            </td>
+            <td class="py-1 px-0.5">
+              <input type="number" step="0.01" value="${item.valor !== undefined ? item.valor : ''}" 
+                oninput="atualizarValorMaster('${item.masterId}', this.value, this)"
+                placeholder="0.00" 
+                class="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded px-1 py-1 outline-none font-medium text-slate-800 text-xs">
+            </td>
+            <td class="py-1 px-0.5">
+              <input type="text" value="${escapeHtml(item.vezesCalculado || '')}" 
+                oninput="atualizarItemMaster('${item.masterId}', 'vezes', this.value)"
+                placeholder="Ex: 1/6" 
+                class="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded px-1 py-1 outline-none text-slate-600 text-xs">
+            </td>
+            <td class="py-1 px-0.5 text-emerald-800 font-bold text-xs whitespace-nowrap align-middle">
+              <span class="celula-metade bg-emerald-50 px-1 py-0.5 rounded border border-emerald-200/60">${formatarMoeda(metadeNum)}</span>
+            </td>
+            <td class="py-1 px-0.5 text-center align-middle">
+              <button onclick="removerItemMaster('${item.masterId}')" class="text-slate-300 hover:text-red-500 p-1 transition" title="Excluir série">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </td>
+          `;
+        } else {
+          const corBorda = categoria === 'yuri' ? 'focus:border-blue-500' : 'focus:border-purple-500';
+          tr.innerHTML = `
+            <td class="py-1 px-0.5">
+              <input type="text" value="${escapeHtml(item.quem || '')}" 
+                oninput="atualizarItemMaster('${item.masterId}', 'quem', this.value)"
+                placeholder="Ex: Mercado" 
+                class="w-full bg-white border border-slate-200 ${corBorda} rounded px-1.5 py-1 outline-none text-slate-800 text-xs">
+            </td>
+            <td class="py-1 px-0.5">
+              <input type="number" step="0.01" value="${item.valor !== undefined ? item.valor : ''}" 
+                oninput="atualizarValorMaster('${item.masterId}', this.value, this)"
+                placeholder="0.00" 
+                class="w-full bg-white border border-slate-200 ${corBorda} rounded px-1 py-1 outline-none font-medium text-slate-800 text-xs">
+            </td>
+            <td class="py-1 px-0.5">
+              <input type="text" value="${escapeHtml(item.vezesCalculado || '')}" 
+                oninput="atualizarItemMaster('${item.masterId}', 'vezes', this.value)"
+                placeholder="Ex: 3/6" 
+                class="w-full bg-white border border-slate-200 ${corBorda} rounded px-1 py-1 outline-none text-slate-600 text-xs">
+            </td>
+            <td class="py-1 px-0.5 text-center align-middle">
+              <button onclick="removerItemMaster('${item.masterId}')" class="text-slate-300 hover:text-red-500 p-1 transition" title="Excluir série">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </td>
+          `;
+        }
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ATUALIZAÇÃO MASTER SEM PERDER FOCO DE DIGITAÇÃO NO TECLADO
+    function atualizarItemMaster(masterId, campo, valor) {
+      const idx = dadosApp.items.findIndex(i => i.id === masterId);
+      if (idx !== -1) {
+        dadosApp.items[idx][campo] = valor;
+
+        // Se alterou a indicação de vezes no mês atual, sincroniza o startYear/Month para este contexto
+        if (campo === 'vezes') {
+          dadosApp.items[idx].startYear = anoAtual;
+          dadosApp.items[idx].startMonth = mesAtualIndex;
+        }
+
+        salvarDadosStorage();
+      }
+    }
+
+    function atualizarValorMaster(masterId, valorStr, inputElement) {
+      const idx = dadosApp.items.findIndex(i => i.id === masterId);
+      if (idx !== -1) {
+        dadosApp.items[idx].valor = valorStr;
+        salvarDadosStorage();
+
+        // Se for na coluna NÓS, atualiza o badge (VALOR/2) instantaneamente
+        const row = inputElement.closest('tr');
+        if (row) {
+          const spanMetade = row.querySelector('.celula-metade');
+          if (spanMetade) {
+            const num = parseFloat(valorStr) || 0;
+            spanMetade.innerText = formatarMoeda(num / 2);
+          }
+        }
+
+        atualizarTotais();
+      }
+    }
+
+    // ADICIONAR NOVO ITEM
+    function adicionarLinha(cartao, categoria) {
+      const novoItem = {
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+        card: cartao,
+        col: categoria,
+        quem: '',
+        valor: '',
+        vezes: '',
+        startYear: anoAtual,
+        startMonth: mesAtualIndex
+      };
+
+      dadosApp.items.push(novoItem);
+      salvarDadosStorage();
+      renderizarTabela(cartao, categoria);
+      atualizarTotais();
+    }
+
+    // REMOVER ITEM
+    function removerItemMaster(masterId) {
+      dadosApp.items = dadosApp.items.filter(i => i.id !== masterId);
+      salvarDadosStorage();
+      carregarTela();
+      mostrarToast('Item excluído da série.');
+    }
+
+    // CÁLCULO DE TOTAIS DA PÁGINA
+    function atualizarTotais() {
+      // BB
+      const bbYuriList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'bb', 'yuri');
+      const bbNosList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'bb', 'nos');
+      const bbAlineList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'bb', 'aline');
+
+      const bbYuri = bbYuriList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const bbAline = bbAlineList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const bbNosIntegral = bbNosList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const bbNosMetade = bbNosIntegral / 2;
+
+      const bbFinalYuri = bbYuri + bbNosMetade;
+      const bbFinalAline = bbAline + bbNosMetade;
+      const bbTotalFatura = bbYuri + bbAline + bbNosIntegral;
+
+      document.getElementById('bb-total-yuri').innerText = formatarMoeda(bbYuri);
+      document.getElementById('bb-total-aline').innerText = formatarMoeda(bbAline);
+      document.getElementById('bb-total-nos-valor').innerText = formatarMoeda(bbNosIntegral);
+      document.getElementById('bb-total-nos-metade').innerText = formatarMoeda(bbNosMetade);
+
+      document.getElementById('bb-resumo-final-yuri').innerText = formatarMoeda(bbFinalYuri);
+      document.getElementById('bb-detalhe-yuri').innerText = `${formatarMoeda(bbYuri)} + ${formatarMoeda(bbNosMetade)}`;
+      document.getElementById('bb-resumo-final-aline').innerText = formatarMoeda(bbFinalAline);
+      document.getElementById('bb-detalhe-aline').innerText = `${formatarMoeda(bbAline)} + ${formatarMoeda(bbNosMetade)}`;
+      document.getElementById('bb-resumo-nos-integral').innerText = formatarMoeda(bbNosIntegral);
+      document.getElementById('bb-resumo-nos-metade').innerText = formatarMoeda(bbNosMetade);
+
+
+      // PORTO
+      const portoYuriList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'porto', 'yuri');
+      const portoNosList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'porto', 'nos');
+      const portoAlineList = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, 'porto', 'aline');
+
+      const portoYuri = portoYuriList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const portoAline = portoAlineList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const portoNosIntegral = portoNosList.reduce((acc, i) => acc + (parseFloat(i.valor) || 0), 0);
+      const portoNosMetade = portoNosIntegral / 2;
+
+      const portoFinalYuri = portoYuri + portoNosMetade;
+      const portoFinalAline = portoAline + portoNosMetade;
+      const portoTotalFatura = portoYuri + portoAline + portoNosIntegral;
+
+      document.getElementById('porto-total-yuri').innerText = formatarMoeda(portoYuri);
+      document.getElementById('porto-total-aline').innerText = formatarMoeda(portoAline);
+      document.getElementById('porto-total-nos-valor').innerText = formatarMoeda(portoNosIntegral);
+      document.getElementById('porto-total-nos-metade').innerText = formatarMoeda(portoNosMetade);
+
+      document.getElementById('porto-resumo-final-yuri').innerText = formatarMoeda(portoFinalYuri);
+      document.getElementById('porto-detalhe-yuri').innerText = `${formatarMoeda(portoYuri)} + ${formatarMoeda(portoNosMetade)}`;
+      document.getElementById('porto-resumo-final-aline').innerText = formatarMoeda(portoFinalAline);
+      document.getElementById('porto-detalhe-aline').innerText = `${formatarMoeda(portoAline)} + ${formatarMoeda(portoNosMetade)}`;
+      document.getElementById('porto-resumo-nos-integral').innerText = formatarMoeda(portoNosIntegral);
+      document.getElementById('porto-resumo-nos-metade').innerText = formatarMoeda(portoNosMetade);
+
+
+      // CONSOLIDADOS (BB + PORTO)
+      const totalGeralYuri = bbFinalYuri + portoFinalYuri;
+      const totalGeralAline = bbFinalAline + portoFinalAline;
+      const totalFaturaConsolidada = bbTotalFatura + portoTotalFatura;
+
+      document.getElementById('card-total-geral-yuri').innerText = formatarMoeda(totalGeralYuri);
+      document.getElementById('card-yuri-sub-bb').innerText = formatarMoeda(bbFinalYuri);
+      document.getElementById('card-yuri-sub-porto').innerText = formatarMoeda(portoFinalYuri);
+
+      document.getElementById('card-total-geral-aline').innerText = formatarMoeda(totalGeralAline);
+      document.getElementById('card-aline-sub-bb').innerText = formatarMoeda(bbFinalAline);
+      document.getElementById('card-aline-sub-porto').innerText = formatarMoeda(portoFinalAline);
+
+      document.getElementById('card-total-fatura-consolidada').innerText = formatarMoeda(totalFaturaConsolidada);
+      document.getElementById('card-fatura-bb').innerText = formatarMoeda(bbTotalFatura);
+      document.getElementById('card-fatura-porto').innerText = formatarMoeda(portoTotalFatura);
+    }
+
+    function formatarMoeda(v) {
+      return (parseFloat(v) || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function escapeHtml(texto) {
+      if (!texto) return '';
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // MODAL DE BACKUP E EXPORTAÇÃO
+    function abrirModalBackup() {
+      document.getElementById('modal-backup').classList.remove('hidden');
+    }
+
+    function fecharModalBackup() {
+      document.getElementById('modal-backup').classList.add('hidden');
+    }
+
+    function exportarDados() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dadosApp, null, 2));
+      const anchor = document.createElement('a');
+      anchor.setAttribute("href", dataStr);
+      anchor.setAttribute("download", `controle_financeiro_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      mostrarToast('Backup JSON baixado com sucesso!');
+    }
+
+    function importarDados(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const importados = JSON.parse(evt.target.result);
+          if (importados && Array.isArray(importados.items)) {
+            dadosApp = importados;
+            salvarDadosStorage();
+            carregarTela();
+            fecharModalBackup();
+            mostrarToast('Dados restaurados com sucesso!');
+          } else {
+            mostrarToast('Erro: Estrutura JSON inválida.');
+          }
+        } catch (err) {
+          mostrarToast('Erro ao ler arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // AÇÕES DE LIMPEZA
+    function solicitarLimpezaMes() {
+      const nomeM = MESES[mesAtualIndex].nome;
+      abrirModalConfirmacao(
+        `Limpar ${nomeM} de ${anoAtual}?`,
+        `Deseja apagar todos os itens ativos visíveis no mês de ${nomeM} de ${anoAtual}?`,
+        () => {
+          // Filtra mantendo apenas itens que não estejam visíveis no mês atual
+          dadosApp.items = dadosApp.items.filter(item => {
+            const visivel = obterItensCalculadosDoMes(anoAtual, mesAtualIndex, item.card, item.col)
+              .some(calc => calc.masterId === item.id);
+            return !visivel;
+          });
+          salvarDadosStorage();
+          carregarTela();
+          mostrarToast(`Lançamentos de ${nomeM} de ${anoAtual} foram limpos.`);
+        }
+      );
+    }
+
+    function solicitarLimpezaAno() {
+      fecharModalBackup();
+      abrirModalConfirmacao(
+        `Limpar Ano ${anoAtual}?`,
+        `Deseja excluir todos os lançamentos criados ou ativos no ano de ${anoAtual}?`,
+        () => {
+          dadosApp.items = dadosApp.items.filter(item => item.startYear !== anoAtual);
+          salvarDadosStorage();
+          carregarTela();
+          mostrarToast(`Lançamentos do ano ${anoAtual} foram removidos.`);
+        }
+      );
+    }
+
+    function solicitarLimpezaGeral() {
+      fecharModalBackup();
+      abrirModalConfirmacao(
+        "Reset Total do App?",
+        "Atenção: Isso excluirá permanentemente todos os lançamentos de todos os anos.",
+        () => {
+          dadosApp = { version: 2, items: [] };
+          salvarDadosStorage();
+          carregarTela();
+          mostrarToast("Todos os dados foram completamente resetados.");
+        }
+      );
+    }
+
+    function abrirModalConfirmacao(titulo, mensagem, acao) {
+      document.getElementById('titulo-confirmacao').innerText = titulo;
+      document.getElementById('mensagem-confirmacao').innerText = mensagem;
+      acaoConfirmacaoPendente = acao;
+
+      const btn = document.getElementById('btn-executar-confirmacao');
+      btn.onclick = () => {
+        if (acaoConfirmacaoPendente) acaoConfirmacaoPendente();
+        fecharModalConfirmacao();
+      };
+
+      document.getElementById('modal-confirmacao').classList.remove('hidden');
+    }
+
+    function fecharModalConfirmacao() {
+      document.getElementById('modal-confirmacao').classList.add('hidden');
+      acaoConfirmacaoPendente = null;
+    }
+
+    function mostrarToast(mensagem) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = mensagem;
+      
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

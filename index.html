@@ -299,7 +299,12 @@ var CHAVE_ULTIMA_SYNC='controle_financeiro_ultima_sync';
 var CHAVE_CURSOR='controle_financeiro_cursor';
 var CHAVE_SESSAO='controle_financeiro_sessao';
 
-var CONFIG={url:'',anonKey:'',tabela:'itens_cartao'};
+var CONFIG={
+  url:'https://fcgmwzltjemrbnmdfeie.supabase.co',
+  anonKey:'sb_publishable_QGd2y_1Cae56zm3kbmtRFA_lc2TDJAy',
+  tabela:'itens_cartao'
+};
+var USAR_AUTH_BEARER=true;
 
 var PESSOAS={
   yuri:{nome:'YURI',inicial:'Y',cor:'#2563eb',clara:'#eff6ff',borda:'#bfdbfe'},
@@ -382,12 +387,6 @@ function totalDe(info){
   if(info.tipo==='parcela') return info.m;
   if(info.tipo==='meses') return info.n;
   return 1;
-}
-function seloDe(texto){
-  var info=parseVezes(texto);
-  if(info.tipo==='unico') return 'Único';
-  if(info.tipo==='fixo') return 'Fixo';
-  return '—/'+totalDe(info);
 }
 function definirInicio(item){
   var info=parseVezes(item.vezes);
@@ -679,11 +678,8 @@ function montarBloco(card,col){
 function selecionarPessoa(card,col){
   selecao[card]=col;
   var secao=document.getElementById('secao-'+card);
+  if(!secao) return;
   var botoes=secao.querySelectorAll('.seletor-btn');
-  for(var i=0;i<botoes.length;i++){
-    var b=botoes[i];
-    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'true':'false');
-  }
   var idx=COLS.indexOf(col);
   for(var j=0;j<botoes.length;j++){
     botoes[j].setAttribute('aria-pressed',j===idx?'true':'false');
@@ -751,7 +747,7 @@ function criarLinha(calc,card,col){
   in3.setAttribute('aria-label','Repetições. Vazio para único, fixa para recorrente, N/M para parcelas');
   var selo=document.createElement('span');
   selo.className='selo';
-  selo.textContent=item.vezes?calc.selo:'Único';
+  selo.textContent=calc.selo||'Único';
   td3.appendChild(in3); td3.appendChild(selo);
 
   tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
@@ -924,8 +920,7 @@ function adicionarItem(card,col){
   dados.items.push(item);
   salvar();
   renderTudo();
-  var seletor=document.getElementById('secao-'+card);
-  if(seletor) selecionarPessoa(card,col);
+  selecionarPessoa(card,col);
   var inp=document.querySelector('[data-campo="quem"][data-id="'+item.id+'"]');
   if(inp){
     if(inp.scrollIntoView) inp.scrollIntoView({block:'center',behavior:'smooth'});
@@ -1056,25 +1051,24 @@ function fecharModal(id){
   if(!m) return;
   m.classList.add('oculto');
 }
-function fecharTodos(){
-  var modais=document.querySelectorAll('.modal');
-  for(var i=0;i<modais.length;i++) modais[i].classList.add('oculto');
-}
 function abrirConfirmacao(titulo,texto,acao){
   document.getElementById('titulo-confirmar').textContent=titulo;
   document.getElementById('texto-confirmar').textContent=texto;
   acaoConfirmar=acao;
   abrirModal('modal-confirmar');
-  document.getElementById('btn-confirmar-acao').focus();
+  var b=document.getElementById('btn-confirmar-acao');
+  if(b) b.focus();
 }
 function esconderToast(){
   var t=document.getElementById('toast');
+  if(!t) return;
   t.classList.remove('visivel');
   clearTimeout(toastTimer);
 }
 function mostrarToast(mensagem,opcoes){
   opcoes=opcoes||{};
   var t=document.getElementById('toast');
+  if(!t) return;
   t.innerHTML='';
   t.className=opcoes.tipo==='erro'?'toast-erro':'';
   var span=document.createElement('span');
@@ -1103,6 +1097,7 @@ function checarBackup(){
   try{ em=localStorage.getItem(CHAVE_BACKUP); }catch(e){ em=null; }
   var faixa=document.getElementById('faixa-backup');
   var texto=document.getElementById('faixa-texto');
+  if(!faixa||!texto) return;
   if(!em){
     texto.textContent='Você ainda não fez nenhum backup.';
     faixa.classList.remove('oculto');
@@ -1170,14 +1165,19 @@ function atualizarInfoBackup(){
 function syncConfigurado(){
   var u=String(CONFIG.url||'').trim();
   var k=String(CONFIG.anonKey||'').trim();
-  return u.indexOf('http')===0&&k.length>20&&k.indexOf('SUA_')===-1&&u.indexOf('SEU-PROJETO')===-1;
+  if(u.indexOf('http')!==0) return false;
+  if(u.indexOf('SEU-PROJETO')>-1) return false;
+  if(k.length<20) return false;
+  if(k.indexOf('SUA_')>-1) return false;
+  return true;
 }
 function cabecalhosAuth(){
-  return {
+  var h={
     'apikey':CONFIG.anonKey,
-    'Authorization':'Bearer '+(sync.token||CONFIG.anonKey),
     'Content-Type':'application/json'
   };
+  if(sync.token) h['Authorization']='Bearer '+sync.token;
+  return h;
 }
 function atualizarStatus(){
   var el=document.getElementById('status-sync');
@@ -1245,6 +1245,7 @@ function mensagemAuth(corpo,status){
   if(msg.indexOf('already registered')>-1||msg.indexOf('User already')>-1) return 'Este e-mail já tem conta. Use Entrar.';
   if(status===422) return 'Verifique o e-mail e use uma senha com pelo menos 6 caracteres.';
   if(status===429) return 'Muitas tentativas. Aguarde um minuto.';
+  if(status===401||status===403) return 'Chave de API recusada. Confira o CONFIG do app.';
   if(status===0) return 'Sem conexão com o servidor.';
   return msg||'Não foi possível concluir. Tente novamente.';
 }
@@ -1312,7 +1313,11 @@ function enviarPendentes(){
     headers:Object.assign(cabecalhosAuth(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),
     body:JSON.stringify(pendentes.map(paraRemoto))
   }).then(function(r){
-    if(!r.ok) throw new Error('Falha no envio ('+r.status+').');
+    if(!r.ok){
+      return r.text().then(function(txt){
+        throw new Error('Falha no envio ('+r.status+') '+txt.slice(0,180));
+      });
+    }
     pendentes.forEach(function(i){ i.sujo=false; });
     return pendentes.length;
   });
@@ -1323,7 +1328,11 @@ function puxarRemotos(){
   var url=CONFIG.url+'/rest/v1/'+CONFIG.tabela+'?select=*&order=updated_at.asc&limit=1000';
   if(cursor) url+='&updated_at=gt.'+encodeURIComponent(cursor);
   return fetch(url,{headers:cabecalhosAuth()}).then(function(r){
-    if(!r.ok) throw new Error('Falha na leitura ('+r.status+').');
+    if(!r.ok){
+      return r.text().then(function(txt){
+        throw new Error('Falha na leitura ('+r.status+') '+txt.slice(0,180));
+      });
+    }
     return r.json();
   }).then(function(remotos){
     var maior=cursor||'';
@@ -1342,7 +1351,7 @@ function puxarRemotos(){
   });
 }
 function sincronizar(){
-  if(!syncConfigurado()||!sync.token||sync.rodando) { atualizarStatus(); return Promise.resolve(); }
+  if(!syncConfigurado()||!sync.token||sync.rodando){ atualizarStatus(); return Promise.resolve(); }
   if(!navigator.onLine){ atualizarStatus(); return Promise.resolve(); }
   sync.rodando=true;
   var chip=document.getElementById('status-sync');
@@ -1363,7 +1372,7 @@ function sincronizar(){
     .catch(function(erro){
       console.error('Sincronização falhou',erro);
       if(chip){ chip.textContent='Sem conexão'; chip.setAttribute('data-estado','off'); }
-      mostrarToast('Sincronização não concluída. Os dados continuam salvos aqui.',{tipo:'erro'});
+      mostrarToast('Sincronização não concluída: '+(erro&&erro.message?erro.message:'erro de rede'),{tipo:'erro'});
     })
     .then(function(){
       sync.rodando=false;

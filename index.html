@@ -304,7 +304,6 @@ var CONFIG={
   anonKey:'sb_publishable_QGd2y_1Cae56zm3kbmtRFA_lc2TDJAy',
   tabela:'itens_cartao'
 };
-var USAR_AUTH_BEARER=true;
 
 var PESSOAS={
   yuri:{nome:'YURI',inicial:'Y',cor:'#2563eb',clara:'#eff6ff',borda:'#bfdbfe'},
@@ -329,6 +328,9 @@ var sync={token:null,refresh:null,email:null,expiraEm:0,rodando:false};
 function uid(){
   if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
   return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+function ehUUID(valor){
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(valor||''));
 }
 function shiftMes(ano,mes,delta){
   var t=ano*12+mes+delta;
@@ -400,8 +402,9 @@ function definirInicio(item){
 /* ---------- normalização e migração ---------- */
 function normalizar(item){
   item=item||{};
+  var idValido=ehUUID(item.id);
   var novo={
-    id:item.id||uid(),
+    id:idValido?item.id:uid(),
     card:item.card==='porto'?'porto':'bb',
     col:COLS.indexOf(item.col)>-1?item.col:'yuri',
     quem:String(item.quem==null?'':item.quem),
@@ -412,7 +415,7 @@ function normalizar(item){
     ancora:item.ancora||null,
     atualizadoEm:item.atualizadoEm||new Date().toISOString(),
     excluidoEm:item.excluidoEm||null,
-    sujo:item.sujo===undefined?true:!!item.sujo
+    sujo:(item.sujo===undefined||!idValido)?true:!!item.sujo
   };
   if(!novo.ancora){
     var info=parseVezes(novo.vezes);
@@ -461,6 +464,7 @@ function carregar(){
       var obj=JSON.parse(bruto);
       var lista=obj&&Array.isArray(obj.items)?obj.items:[];
       dados={version:2,items:lista.map(normalizar)};
+      gravarAgora();
       return;
     }catch(e){ console.error('Dados ilegíveis',e); }
   }

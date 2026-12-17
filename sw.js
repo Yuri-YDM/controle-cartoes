@@ -1,5 +1,5 @@
 // sw.js — troque o número da VERSAO a cada publicação
-const VERSAO = 'v3';
+const VERSAO = 'v4';
 const CACHE = `controle-cartoes-${VERSAO}`;
 const ESSENCIAIS = ['./', './index.html', './manifest.json'];
 
